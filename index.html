@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StaffLinker — Reputacioni i stafit, i vertetuar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#151313;
+    --panel:#1e1b1a;
+    --panel-2:#26221f;
+    --paper:#f7f3ec;
+    --paper-dim:#e9e2d4;
+    --line: rgba(247,243,236,0.12);
+    --gold:#c9a24b;
+    --teal:#3fae8f;
+    --teal-dim:#2c7a63;
+    --coral:#e2694b;
+    --muted:#a89f92;
+    --radius:14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'Inter', sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+  .mono{
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:0.02em;
+  }
+  a{color:inherit;}
+  img{max-width:100%; display:block;}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 28px;}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(21,19,19,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:72px;
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Fraunces', serif; font-weight:600; font-size:1.15rem;
+  }
+  .logo-mark{
+    width:30px; height:30px; border-radius:8px;
+    background:linear-gradient(135deg, var(--teal), var(--teal-dim));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono'; font-size:0.7rem; font-weight:700;
+    color:var(--ink);
+  }
+  .nav-cta{
+    background:var(--paper); color:var(--ink);
+    padding:10px 20px; border-radius:100px;
+    font-weight:600; font-size:0.9rem;
+    text-decoration:none;
+    transition:transform 0.15s ease, background 0.15s ease;
+  }
+  .nav-cta:hover{transform:translateY(-1px); background:var(--teal); color:var(--ink);}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    padding:96px 0 64px;
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(63,174,143,0.16), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 10%, rgba(226,105,75,0.10), transparent 55%);
+  }
+  .hero .wrap{
+    display:grid;
+    grid-template-columns:1.05fr 0.95fr;
+    gap:56px;
+    align-items:center;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono'; font-size:0.72rem; text-transform:uppercase;
+    letter-spacing:0.12em; color:var(--teal);
+    background:rgba(63,174,143,0.10);
+    border:1px solid rgba(63,174,143,0.28);
+    padding:6px 14px; border-radius:100px;
+    margin-bottom:26px;
+  }
+  .eyebrow .dot{width:6px; height:6px; border-radius:50%; background:var(--teal);}
+  .hero h1{
+    font-size:clamp(2.3rem, 4.4vw, 3.6rem);
+    line-height:1.05;
+    color:var(--paper);
+  }
+  .hero h1 em{
+    font-style:italic; color:var(--teal);
+  }
+  .hero p.lead{
+    margin-top:22px;
+    font-size:1.12rem;
+    color:var(--muted);
+    max-width:480px;
+    line-height:1.6;
+  }
+  .hero-actions{
+    margin-top:36px;
+    display:flex; gap:14px; flex-wrap:wrap;
+  }
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:15px 26px; border-radius:100px;
+    font-weight:700; font-size:0.98rem;
+    text-decoration:none; cursor:pointer; border:none;
+    transition:transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-primary{background:var(--teal); color:#0d1712;}
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 10px 24px rgba(63,174,143,0.30);}
+  .btn-ghost{background:transparent; color:var(--paper); border:1px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--paper); transform:translateY(-2px);}
+
+  .hero-stats{
+    margin-top:44px;
+    display:flex; gap:34px;
+  }
+  .hero-stats .stat b{
+    display:block; font-family:'Fraunces', serif; font-size:1.5rem; color:var(--paper);
+  }
+  .hero-stats .stat span{
+    font-size:0.8rem; color:var(--muted);
+  }
+
+  /* ---------- SIGNATURE: NFC SCAN CARD ---------- */
+  .scan-card{
+    position:relative;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:6px;
+    box-shadow:0 40px 80px -30px rgba(0,0,0,0.6);
+  }
+  .scan-card-inner{
+    background:linear-gradient(180deg, var(--panel-2), var(--panel));
+    border-radius:18px;
+    padding:28px;
+    position:relative;
+    overflow:hidden;
+  }
+  .scan-top{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:22px;
+  }
+  .scan-url{
+    font-family:'JetBrains Mono'; font-size:0.76rem; color:var(--muted);
+  }
+  .scan-url b{color:var(--teal);}
+  .nfc-badge{
+    display:flex; align-items:center; gap:6px;
+    font-family:'JetBrains Mono'; font-size:0.68rem; color:var(--gold);
+    border:1px solid rgba(201,162,75,0.35); border-radius:100px; padding:4px 10px;
+  }
+  .pulse{
+    width:7px; height:7px; border-radius:50%; background:var(--gold);
+    animation:pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 0 0 rgba(201,162,75,0.5);}
+    50%{box-shadow:0 0 0 6px rgba(201,162,75,0);}
+  }
+  .profile-block{
+    display:flex; gap:16px; align-items:center;
+    padding-bottom:22px; border-bottom:1px solid var(--line); margin-bottom:20px;
+  }
+  .avatar{
+    width:58px; height:58px; border-radius:50%;
+    background:linear-gradient(135deg,#e2694b,#c9a24b);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces'; font-weight:600; font-size:1.3rem; color:#241a12;
+    flex-shrink:0;
+  }
+  .profile-name{font-family:'Fraunces'; font-size:1.15rem; color:var(--paper);}
+  .profile-role{font-size:0.84rem; color:var(--muted); margin-top:2px;}
+  .verified{
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:0.72rem; color:var(--teal); margin-top:6px; font-weight:600;
+  }
+  .rating-row{
+    display:flex; align-items:center; gap:10px; margin-bottom:20px;
+  }
+  .stars{color:var(--gold); letter-spacing:2px; font-size:1.05rem;}
+  .rating-num{font-family:'Fraunces'; font-size:1.05rem;}
+  .rating-count{font-size:0.78rem; color:var(--muted);}
+  .status-row{
+    display:flex; gap:10px; margin-bottom:20px;
+  }
+  .status-pill{
+    flex:1; text-align:center; padding:10px; border-radius:10px;
+    font-size:0.78rem; font-weight:600;
+  }
+  .status-active{background:rgba(63,174,143,0.14); color:var(--teal); border:1px solid rgba(63,174,143,0.3);}
+  .status-open{background:rgba(201,162,75,0.14); color:var(--gold); border:1px solid rgba(201,162,75,0.3);}
+  .review-input{
+    background:var(--ink); border:1px solid var(--line); border-radius:12px;
+    padding:14px 16px; font-size:0.85rem; color:var(--muted);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .review-input span:last-child{color:var(--paper); font-weight:600; font-size:0.8rem;}
+
+  /* ---------- LOGOS / TRUST STRIP ---------- */
+  .trust-strip{
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    padding:26px 0;
+  }
+  .trust-strip .wrap{
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;
+  }
+  .trust-strip p{
+    font-family:'JetBrains Mono'; font-size:0.74rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em;
+  }
+
+  /* ---------- TOGGLE SECTION ---------- */
+  .audience{
+    padding:96px 0;
+  }
+  .section-head{
+    text-align:center; max-width:640px; margin:0 auto 44px;
+  }
+  .section-head .eyebrow{margin-bottom:18px;}
+  .section-head h2{
+    font-size:clamp(1.8rem, 3vw, 2.5rem);
+    color:var(--paper);
+  }
+  .section-head p{
+    margin-top:14px; color:var(--muted); font-size:1.02rem;
+  }
+
+  .toggle-wrap{
+    display:flex; justify-content:center; margin-bottom:52px;
+  }
+  .toggle{
+    display:inline-flex; background:var(--panel); border:1px solid var(--line);
+    border-radius:100px; padding:5px;
+  }
+  .toggle button{
+    padding:12px 28px; border-radius:100px; border:none; background:transparent;
+    color:var(--muted); font-weight:700; font-size:0.92rem; cursor:pointer;
+    font-family:'Inter'; transition:all 0.2s ease;
+  }
+  .toggle button.active{
+    background:var(--teal); color:#0d1712;
+  }
+
+  .ba-grid{
+    display:none;
+    grid-template-columns:1fr 1fr;
+    gap:0;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:20px;
+    overflow:hidden;
+  }
+  .ba-grid.show{display:grid;}
+  .ba-col{padding:44px 40px;}
+  .ba-col.before{border-right:1px solid var(--line);}
+  .ba-col.after{background:linear-gradient(180deg, rgba(63,174,143,0.06), transparent);}
+  .ba-label{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono'; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em;
+    padding:5px 12px; border-radius:100px; margin-bottom:22px;
+  }
+  .ba-label.b-before{color:#e2694b; background:rgba(226,105,75,0.10); border:1px solid rgba(226,105,75,0.25);}
+  .ba-label.b-after{color:var(--teal); background:rgba(63,174,143,0.10); border:1px solid rgba(63,174,143,0.25);}
+  .ba-col h3{font-size:1.3rem; color:var(--paper); margin-bottom:20px;}
+  .ba-list{list-style:none;}
+  .ba-list li{
+    display:flex; gap:12px; padding:12px 0;
+    border-top:1px solid var(--line);
+    font-size:0.94rem; color:var(--paper); line-height:1.5;
+  }
+  .ba-list li:first-child{border-top:none;}
+  .ba-list .ico{flex-shrink:0; margin-top:2px; font-size:0.95rem;}
+  .ba-col.before .ico{color:#e2694b;}
+  .ba-col.after .ico{color:var(--teal);}
+  .ba-list li span.sub{display:block; color:var(--muted); font-size:0.84rem; margin-top:2px;}
+
+  /* ---------- HOW IT WORKS ---------- */
+  .how{padding:20px 0 96px;}
+  .steps{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:24px;
+    margin-top:44px;
+  }
+  .step{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px;
+    padding:32px 26px;
+  }
+  .step .num{
+    font-family:'JetBrains Mono'; font-size:0.78rem; color:var(--teal);
+    margin-bottom:16px;
+  }
+  .step h3{font-size:1.1rem; color:var(--paper); margin-bottom:10px;}
+  .step p{color:var(--muted); font-size:0.92rem; line-height:1.55;}
+
+  /* ---------- FORM ---------- */
+  .cta-section{
+    padding:96px 0 120px;
+    position:relative;
+  }
+  .cta-box{
+    background:linear-gradient(160deg, var(--panel-2), var(--panel));
+    border:1px solid var(--line);
+    border-radius:24px;
+    padding:60px 56px;
+    position:relative;
+    overflow:hidden;
+  }
+  .cta-box::before{
+    content:'';
+    position:absolute; top:-40%; right:-10%;
+    width:420px; height:420px; border-radius:50%;
+    background:radial-gradient(circle, rgba(63,174,143,0.18), transparent 70%);
+  }
+  .cta-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:56px; position:relative;
+  }
+  .cta-box h2{font-size:clamp(1.7rem,2.6vw,2.2rem); color:var(--paper); margin-bottom:16px;}
+  .cta-box .lead-copy{color:var(--muted); font-size:1rem; line-height:1.6; margin-bottom:8px;}
+  .role-select{
+    display:flex; gap:10px; margin:26px 0 8px;
+  }
+  .role-btn{
+    flex:1; padding:14px; border-radius:12px; border:1px solid var(--line);
+    background:var(--ink); color:var(--muted); font-weight:600; font-size:0.88rem;
+    cursor:pointer; text-align:center; transition:all 0.15s ease;
+  }
+  .role-btn.active{
+    border-color:var(--teal); color:var(--teal); background:rgba(63,174,143,0.08);
+  }
+
+  form#emailengine-form{
+    display:flex; flex-direction:column; gap:12px;
+  }
+  .field{
+    background:var(--ink); border:1px solid var(--line); border-radius:12px;
+    padding:15px 18px;
+  }
+  .field input{
+    width:100%; background:transparent; border:none; outline:none;
+    color:var(--paper); font-family:'Inter'; font-size:0.96rem;
+  }
+  .field input::placeholder{color:var(--muted);}
+  .field-row{display:flex; gap:12px;}
+  .field-row .field{flex:1;}
+  .submit-btn{
+    margin-top:8px;
+    background:var(--teal); color:#0d1712; border:none;
+    padding:16px; border-radius:12px; font-weight:700; font-size:1rem;
+    cursor:pointer; transition:transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .submit-btn:hover{transform:translateY(-2px); box-shadow:0 10px 24px rgba(63,174,143,0.28);}
+  .submit-btn:disabled{opacity:0.6; cursor:not-allowed; transform:none;}
+  .form-note{font-size:0.78rem; color:var(--muted); margin-top:6px;}
+  .form-status{
+    margin-top:12px; font-size:0.88rem; font-weight:600; min-height:20px;
+  }
+  .form-status.ok{color:var(--teal);}
+  .form-status.err{color:#e2694b;}
+
+  footer{
+    border-top:1px solid var(--line);
+    padding:36px 0;
+  }
+  footer .wrap{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+  }
+  footer p{font-size:0.82rem; color:var(--muted);}
+
+  @media (max-width:860px){
+    .hero .wrap{grid-template-columns:1fr;}
+    .hero-stats{gap:24px;}
+    .ba-grid{grid-template-columns:1fr;}
+    .ba-col.before{border-right:none; border-bottom:1px solid var(--line);}
+    .steps{grid-template-columns:1fr;}
+    .cta-grid{grid-template-columns:1fr; gap:32px;}
+    .cta-box{padding:36px 24px;}
+    .field-row{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="logo">
+      <div class="logo-mark">SL</div>
+      StaffLinker
+    </div>
+    <a href="#cta" class="nav-cta">Interesohem</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow"><span class="dot"></span> Ende në fazë ideimi — po testojmë interesin</div>
+      <h1>Reputacioni i kamarierit, <em>i vërtetuar</em>, jo i treguar.</h1>
+      <p class="lead">Një byzylyk NFC. Një skanim. Klienti lë review për kamarierin. Pronari sheh eksperiencën reale para se ta punësojë — pa iu dashur t'i besojë verbërisht dikujt që sapo e ka njohur.</p>
+      <div class="hero-actions">
+        <a href="#cta" class="btn btn-primary">Njoftomë kur hapet →</a>
+        <a href="#how" class="btn btn-ghost">Si funksionon</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b>2</b><span>role — kamarier & pronar</span></div>
+        <div class="stat"><b>1</b><span>skanim, zero llogari për klientin</span></div>
+        <div class="stat"><b>0€</b><span>për t'u regjistruar si kamarier</span></div>
+      </div>
+    </div>
+
+    <div class="scan-card">
+      <div class="scan-card-inner">
+        <div class="scan-top">
+          <div class="scan-url">stafflinker.app/<b>tehstet</b>/<b>a1F9k</b></div>
+          <div class="nfc-badge"><span class="pulse"></span> NFC</div>
+        </div>
+        <div class="profile-block">
+          <div class="avatar">A</div>
+          <div>
+            <div class="profile-name">Ardit M.</div>
+            <div class="profile-role">Kamarier · Tehstet, Shkodër</div>
+            <div class="verified">✓ Historik pune i verifikuar</div>
+          </div>
+        </div>
+        <div class="rating-row">
+          <span class="stars">★★★★★</span>
+          <span class="rating-num">4.9</span>
+          <span class="rating-count">· 132 review</span>
+        </div>
+        <div class="status-row">
+          <div class="status-pill status-active">● Në turn tani</div>
+          <div class="status-pill status-open">Hapur për punë</div>
+        </div>
+        <div class="review-input">
+          <span>Lër një review pa emër, pa llogari</span>
+          <span>30 sek →</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="trust-strip">
+  <div class="wrap">
+    <p>Për restorante · bare · klube</p>
+    <p>Zgjerim i planifikuar → recepsionistë hoteli · staf eventesh</p>
+  </div>
+</div>
+
+<section class="audience">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow" style="margin-left:auto;margin-right:auto;width:fit-content;"><span class="dot"></span> Para & pas</div>
+      <h2>Çfarë ndryshon, për secilën palë</h2>
+      <p>Zgjidh rolin tënd për ta parë situatën aktuale — dhe si duket me StaffLinker.</p>
+    </div>
+
+    <div class="toggle-wrap">
+      <div class="toggle">
+        <button id="btn-owner" class="active" onclick="showAudience('owner')">Jam pronar</button>
+        <button id="btn-waiter" onclick="showAudience('waiter')">Jam kamarier</button>
+      </div>
+    </div>
+
+    <div id="grid-owner" class="ba-grid show">
+      <div class="ba-col before">
+        <div class="ba-label b-before">Tani</div>
+        <h3>Pa StaffLinker</h3>
+        <ul class="ba-list">
+          <li><span class="ico">✕</span><div>Punëson stafin bazuar te CV-ja ose fjala e gojës.<span class="sub">S'ke asnjë mënyrë të verifikosh si ka qenë vërtet në punën e fundit.</span></div></li>
+          <li><span class="ico">✕</span><div>Nëse dikush largohet, humbet edhe reputacioni që kishte ndërtuar.<span class="sub">S'ka kujtesë institucionale — çdo punësim rifillon nga zero.</span></div></li>
+          <li><span class="ico">✕</span><div>Review-t e klientëve shkojnë vetëm te Google, jo te kamarieri konkret.<span class="sub">S'di kush nga stafi po e bën diferencën vërtet.</span></div></li>
+          <li><span class="ico">✕</span><div>Kur ndryshon staf, s'ke asnjë mënyrë sistematike me ia dorëzu "identitetin" te ardhësi.</div></li>
+        </ul>
+      </div>
+      <div class="ba-col after">
+        <div class="ba-label b-after">Me StaffLinker</div>
+        <h3>Punëso me të dhëna, jo me besim të verbër</h3>
+        <ul class="ba-list">
+          <li><span class="ico">✓</span><div>Sheh historikun real të punës dhe review-t e verifikuara para se me e punësu.<span class="sub">Bazuar në eksperiencë reale të klientëve, jo në atë çka të thotë kandidati.</span></div></li>
+          <li><span class="ico">✓</span><div>Aktivizon/çaktivizon stafin nga dashboard-i — kontroll i plotë mbi kush përfaqëson lokalin.</div></li>
+          <li><span class="ico">✓</span><div>Kërkon staf sipas performancës — kush ka review më të mira del më lart.<span class="sub">Si LinkedIn, por për hospitality.</span></div></li>
+          <li><span class="ico">✓</span><div>Byzylyk NFC gati për përdorim — klienti skanon, lë review, mbaron.<span class="sub">Zero app për ta shkarku klienti.</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="grid-waiter" class="ba-grid">
+      <div class="ba-col before">
+        <div class="ba-label b-before">Tani</div>
+        <h3>Pa StaffLinker</h3>
+        <ul class="ba-list">
+          <li><span class="ico">✕</span><div>Reputacioni yt mbetet te lokali — kur ndërron punë, fillon nga zero.<span class="sub">Vitet e përvojës s'kanë "provë" të dukshme.</span></div></li>
+          <li><span class="ico">✕</span><div>Pronari i ri duhet të të besojë verbërisht, ose të kontaktojë ish-punëdhënësin.<span class="sub">Bisedë e sikletshme që shpesh s'ndodh fare.</span></div></li>
+          <li><span class="ico">✕</span><div>Review-t e mira që i merr shkojnë te Google Maps i lokalit — jo te ti.</div></li>
+          <li><span class="ico">✕</span><div>S'ke mënyrë profesionale me u shfaqë "hapur për punë" pa e bërë publike direkt te punëdhënësi aktual.</div></li>
+        </ul>
+      </div>
+      <div class="ba-col after">
+        <div class="ba-label b-after">Me StaffLinker</div>
+        <h3>Profili yt të ndjek kudo që punon</h3>
+        <ul class="ba-list">
+          <li><span class="ico">✓</span><div>Byzylyku NFC është yti personal — reputacioni mbetet te ti, jo te lokali.<span class="sub">Ndërron punë, mban të njëjtin profil dhe historik.</span></div></li>
+          <li><span class="ico">✓</span><div>Llogaria është plotësisht falas.<span class="sub">Paguan vetëm për byzylykun fizik, një herë.</span></div></li>
+          <li><span class="ico">✓</span><div>Kontrollon vetë statusin "hapur për punë" — pa e ditur askush tjetër përveç kur ti vendos.</div></li>
+          <li><span class="ico">✓</span><div>Sa më shumë review të mira, aq më lart del kur pronarët kërkojnë staf.<span class="sub">Performanca jote e mirë bëhet avantazh i dukshëm.</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow" style="margin-left:auto;margin-right:auto;width:fit-content;"><span class="dot"></span> Procesi</div>
+      <h2>Si funksionon, në praktikë</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num mono">01</div>
+        <h3>Byzylyku merret gati</h3>
+        <p>Kamarieri blen byzylykun NFC njëherë — vjen i koduar dhe gati për përdorim, pa konfigurim teknik.</p>
+      </div>
+      <div class="step">
+        <div class="num mono">02</div>
+        <h3>Pronari e shton në staf</h3>
+        <p>Nga dashboard-i, pronari e shton kamarierin te lokali — nëse ky ka llogari ekzistuese, kërkohet pranimi i tij.</p>
+      </div>
+      <div class="step">
+        <div class="num mono">03</div>
+        <h3>Klienti skanon, lë review</h3>
+        <p>Pa app, pa llogari. Skanon byzylykun, sheh emrin e lokalit, opsion për Google Review dhe review të shpejtë për kamarierin.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section" id="cta">
+  <div class="wrap">
+    <div class="cta-box">
+      <div class="cta-grid">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> Sondazh interesi</div>
+          <h2>Ende s'kemi ndërtuar produktin.</h2>
+          <p class="lead-copy">Po mbledhim interes para se të fillojmë. Nëse lë email-in tënd, do të jesh i pari që merr ftesë kur të hapet — dhe mund të na ndihmosh të vendosim çfarë të ndërtojmë parë.</p>
+          <p class="lead-copy" style="margin-top:20px; font-size:0.86rem;">Zero spam. Një email vetëm kur ka diçka reale për të thënë.</p>
+        </div>
+
+        <div>
+          <div class="role-select">
+            <button type="button" class="role-btn active" id="role-waiter" onclick="selectRole('waiter')">Jam kamarier</button>
+            <button type="button" class="role-btn" id="role-owner" onclick="selectRole('owner')">Jam pronar lokali</button>
+          </div>
+
+          <form id="emailengine-form">
+            <div class="field-row">
+              <div class="field"><input type="text" name="first_name" placeholder="Emri" required></div>
+              <div class="field"><input type="text" name="last_name" placeholder="Mbiemri"></div>
+            </div>
+            <div class="field"><input type="email" name="email" placeholder="Email-i yt" required></div>
+            <button type="submit" class="submit-btn" id="submit-btn">Njoftomë kur hapet</button>
+            <div class="form-status" id="form-status"></div>
+            <p class="form-note">Duke u regjistruar, pranon të marrësh njoftim një herë kur produkti hapet.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="logo" style="font-size:1rem;">
+      <div class="logo-mark" style="width:24px;height:24px;font-size:0.6rem;">SL</div>
+      StaffLinker
+    </div>
+    <p>© 2026 StaffLinker · Shkodër, Shqipëri</p>
+  </div>
+</footer>
+
+<script>
+  function showAudience(type){
+    document.getElementById('grid-owner').classList.toggle('show', type === 'owner');
+    document.getElementById('grid-waiter').classList.toggle('show', type === 'waiter');
+    document.getElementById('btn-owner').classList.toggle('active', type === 'owner');
+    document.getElementById('btn-waiter').classList.toggle('active', type === 'waiter');
+  }
+
+  let selectedRole = 'waiter';
+  function selectRole(role){
+    selectedRole = role;
+    document.getElementById('role-waiter').classList.toggle('active', role === 'waiter');
+    document.getElementById('role-owner').classList.toggle('active', role === 'owner');
+  }
+
+  document.getElementById('emailengine-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('submit-btn');
+    const status = document.getElementById('form-status');
+    btn.disabled = true;
+    btn.textContent = 'Duke dërguar...';
+    status.textContent = '';
+    status.className = 'form-status';
+
+    try {
+      const response = await fetch('https://neuromail.app/api/webhook/8d57e56c032c6099fa18bf872bee5a9d/contact/', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+              email: e.target.email.value,
+              first_name: e.target.first_name.value,
+              last_name: e.target.last_name.value,
+              group_name: selectedRole === 'owner' ? 'StaffLinker - Pronare' : 'StaffLinker - Kamariere'
+          })
+      });
+
+      const result = await response.json();
+      if (result.success) {
+        status.textContent = '✓ U regjistrove! Do të të njoftojmë së shpejti.';
+        status.className = 'form-status ok';
+        e.target.reset();
+        btn.textContent = 'U regjistrove ✓';
+      } else {
+        status.textContent = '✕ Gabim: ' + (result.message || 'Provo përsëri.');
+        status.className = 'form-status err';
+        btn.disabled = false;
+        btn.textContent = 'Njoftomë kur hapet';
+      }
+    } catch (err) {
+      status.textContent = '✕ Diçka shkoi gabim. Provo përsëri.';
+      status.className = 'form-status err';
+      btn.disabled = false;
+      btn.textContent = 'Njoftomë kur hapet';
+    }
+  });
+</script>
+
+</body>
+</html>
